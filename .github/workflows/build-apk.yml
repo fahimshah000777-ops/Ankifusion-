@@ -70,10 +70,16 @@ jobs:
         with:
           gradle-version: "9.3.1"
 
-      - name: Restore or create debug keystore & pick Gradle command
+      - name: Restore optional configs, debug keystore & pick Gradle command
         id: gradle_env
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         working-directory: ${{ steps.project.outputs.project_dir }}
         run: |
+          if [ -n "$GOOGLE_SERVICES_JSON" ] && [ ! -f app/google-services.json ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          fi
+
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
           elif [ ! -f debug.keystore ]; then
