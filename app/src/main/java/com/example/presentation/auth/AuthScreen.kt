@@ -127,7 +127,7 @@ fun onGoogleSignInClicked(
 ) {
     val clientId = resolveDefaultWebClientId(context)
     if (clientId == null) {
-        onAuthError("Google Sign-In configuration missing: google-services.json not bundled in this build")
+        onAuthError("Google Sign-In is unconfigured in this build. Add GOOGLE_SERVICES_JSON and DEBUG_KEYSTORE_BASE64 secrets to GitHub Actions (or generate the APK directly from AI Studio).")
         return
     }
     val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
