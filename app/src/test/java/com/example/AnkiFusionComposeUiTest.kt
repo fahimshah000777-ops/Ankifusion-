@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToString
 import androidx.lifecycle.ViewModel
@@ -37,6 +38,7 @@ import com.example.domain.usecase.DeleteQuickNoteUseCase
 import com.example.domain.usecase.EditQuickNoteUseCase
 import com.example.domain.usecase.ObserveUnifiedQueueUseCase
 import com.example.domain.usecase.SubmitReviewUseCase
+import com.example.presentation.auth.AuthScreen
 import com.example.presentation.review.QuickNoteBottomSheet
 import com.example.presentation.review.ReviewScreen
 import com.example.presentation.review.ReviewViewModel
@@ -253,5 +255,46 @@ class AnkiFusionComposeUiTest {
         }
 
         composeRule.onNodeWithText("Queue Complete!").assertExists()
+    }
+
+    @Test
+    fun authScreenShowsContinueOfflineWhenUnconfigured() {
+        var continuedOffline = false
+        composeRule.setContent {
+            AnkiFusionTheme {
+                AuthScreen(
+                    onAuthSuccess = {},
+                    onContinueOffline = { continuedOffline = true },
+                    googleSignInAvailableOverride = false
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("google_sign_in_button").assertDoesNotExist()
+        composeRule.onNodeWithTag("continue_offline_button")
+            .performScrollTo()
+            .assertIsEnabled()
+        composeRule.onNodeWithTag("continue_offline_button").performClick()
+        composeRule.waitForIdle()
+
+        assertEquals(true, continuedOffline)
+    }
+
+    @Test
+    fun authScreenRequiresGoogleSignInWhenConfigured() {
+        composeRule.setContent {
+            AnkiFusionTheme {
+                AuthScreen(
+                    onAuthSuccess = {},
+                    onContinueOffline = null,
+                    googleSignInAvailableOverride = true
+                )
+            }
+        }
+        composeRule.waitForIdle()
+
+        composeRule.onNodeWithTag("google_sign_in_button").assertExists()
+        composeRule.onNodeWithTag("continue_offline_button").assertDoesNotExist()
     }
 }

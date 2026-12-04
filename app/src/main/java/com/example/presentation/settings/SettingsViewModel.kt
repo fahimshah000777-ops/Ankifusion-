@@ -86,8 +86,13 @@ class SettingsViewModel @Inject constructor(
             } else {
                 syncRepository.processPendingQueue(null)
             }
-            result.onSuccess { _statusMessage.value = it.message }
-                .onFailure { _statusMessage.value = it.localizedMessage ?: "Sync failed" }
+            result.onSuccess { summary ->
+                _statusMessage.value = if (uid.isNullOrBlank()) {
+                    "Local AnkiDroid queue processed (${summary.ankiDroidSyncedCount} synced). Cloud sync requires Google Sign-In."
+                } else {
+                    summary.message
+                }
+            }.onFailure { _statusMessage.value = it.localizedMessage ?: "Sync failed" }
         }
     }
 

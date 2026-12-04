@@ -99,7 +99,11 @@ class HomeViewModel @Inject constructor(
                 syncRepository.processPendingQueue(null)
             }
             result.onSuccess { summary ->
-                _statusBanner.value = summary.message
+                _statusBanner.value = if (uid.isNullOrBlank()) {
+                    "Local AnkiDroid queue processed (${summary.ankiDroidSyncedCount} synced). Cloud sync requires Google Sign-In."
+                } else {
+                    summary.message
+                }
             }.onFailure { err ->
                 _statusBanner.value = err.localizedMessage ?: "Sync error"
             }

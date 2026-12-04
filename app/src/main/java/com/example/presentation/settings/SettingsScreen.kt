@@ -81,7 +81,8 @@ fun SettingsScreen(
                         style = MaterialTheme.typography.headlineMedium
                     )
                     Text(
-                        text = state.userEmail?.let { "Signed in as $it" } ?: "Companion Preferences",
+                        text = state.userEmail?.let { "Signed in as $it" }
+                            ?: "Offline Local Mode (Cloud sync inactive)",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -193,11 +194,15 @@ fun SettingsScreen(
 
                     OutlinedButton(
                         onClick = {
-                            signOutUser(
-                                credentialManager = credentialManager,
-                                scope = scope,
-                                onSignOutComplete = onSignedOut
-                            )
+                            if (state.userEmail != null) {
+                                signOutUser(
+                                    credentialManager = credentialManager,
+                                    scope = scope,
+                                    onSignOutComplete = onSignedOut
+                                )
+                            } else {
+                                onSignedOut()
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -206,7 +211,7 @@ fun SettingsScreen(
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Sign Out")
+                        Text(if (state.userEmail != null) "Sign Out" else "Exit Offline Mode")
                     }
                 }
             }
