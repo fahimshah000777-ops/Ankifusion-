@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "AnkiProfile": {
+      "title": "AnkiProfile",
+      "description": "Configuration and consent state for Account A or Account B.",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string", "enum": ["ACCOUNT_A", "ACCOUNT_B"] },
+        "displayName": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["UNCONFIGURED", "ANKIDROID", "APKG", "CSV"] },
+        "ankiDroidProfileTag": { "type": "string" },
+        "connected": { "type": "boolean" },
+        "collectionUploadConsent": { "type": "boolean" },
+        "totalCardsImported": { "type": "integer" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["accountId", "displayName", "sourceType", "connected", "collectionUploadConsent", "totalCardsImported", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "Deck": {
+      "title": "Deck",
+      "description": "Deck metadata isolated by account namespace.",
+      "type": "object",
+      "properties": {
+        "deckId": { "type": "string" },
+        "accountId": { "type": "string", "enum": ["ACCOUNT_A", "ACCOUNT_B"] },
+        "sourceDeckId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "sourceType": { "type": "string", "enum": ["ANKIDROID", "APKG", "CSV"] },
+        "sourceAvailable": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deckId", "accountId", "sourceDeckId", "name", "sourceType", "sourceAvailable", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "Flashcard": {
+      "title": "Flashcard",
+      "description": "Cached flashcard synced only with explicit user collection upload consent.",
+      "type": "object",
+      "properties": {
+        "cardId": { "type": "string" },
+        "accountId": { "type": "string", "enum": ["ACCOUNT_A", "ACCOUNT_B"] },
+        "deckId": { "type": "string" },
+        "sourceCardId": { "type": "string" },
+        "sourceNoteId": { "type": "string" },
+        "sourceCardOrd": { "type": "integer" },
+        "sourceType": { "type": "string", "enum": ["ANKIDROID", "APKG", "CSV"] },
+        "contentHash": { "type": "string" },
+        "frontContent": { "type": "string" },
+        "backContent": { "type": "string" },
+        "tags": { "type": "string" },
+        "dueTimestamp": { "type": "integer" },
+        "originalAnkiDueRaw": { "type": "integer" },
+        "originalAnkiIntervalDays": { "type": "integer" },
+        "originalAnkiEaseFactor": { "type": "integer" },
+        "originalAnkiReps": { "type": "integer" },
+        "originalAnkiLapses": { "type": "integer" },
+        "originalAnkiQueue": { "type": "integer" },
+        "dueNow": { "type": "boolean" },
+        "reviewSyncState": { "type": "string" },
+        "sourceDeleted": { "type": "boolean" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["cardId", "accountId", "deckId", "sourceCardId", "sourceNoteId", "sourceCardOrd", "sourceType", "contentHash", "frontContent", "backContent", "dueTimestamp", "dueNow", "reviewSyncState", "sourceDeleted", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "ReviewHistory": {
+      "title": "ReviewHistory",
+      "description": "Immutable review log entry preserving Anki scheduling state and sync status.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string" },
+        "cardId": { "type": "string" },
+        "accountId": { "type": "string", "enum": ["ACCOUNT_A", "ACCOUNT_B"] },
+        "deckId": { "type": "string" },
+        "sourceCardId": { "type": "string" },
+        "sourceNoteId": { "type": "string" },
+        "rating": { "type": "integer" },
+        "timeTakenMs": { "type": "integer" },
+        "reviewedAt": { "type": "integer" },
+        "dayKey": { "type": "string" },
+        "syncedToAnkiDroid": { "type": "boolean" },
+        "preservedOriginalIntervalDays": { "type": "integer" },
+        "preservedOriginalEaseFactor": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "cardId", "accountId", "deckId", "rating", "timeTakenMs", "reviewedAt", "dayKey", "syncedToAnkiDroid", "createdAt", "updatedAt"]
+    },
+    "QuickNote": {
+      "title": "QuickNote",
+      "description": "User-authored quick note attached non-destructively to a card.",
+      "type": "object",
+      "properties": {
+        "noteId": { "type": "string" },
+        "cardId": { "type": "string" },
+        "accountId": { "type": "string", "enum": ["ACCOUNT_A", "ACCOUNT_B"] },
+        "sourceNoteId": { "type": "string" },
+        "content": { "type": "string" },
+        "ankiSyncStatus": { "type": "string" },
+        "deleted": { "type": "boolean" },
+        "clientCreatedAt": { "type": "integer" },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["noteId", "cardId", "accountId", "sourceNoteId", "content", "ankiSyncStatus", "deleted", "clientCreatedAt", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "User companion preferences and sync settings.",
+      "type": "object",
+      "properties": {
+        "activeAccountFilter": { "type": "string", "enum": ["ALL", "ACCOUNT_A", "ACCOUNT_B"] },
+        "autoSyncEnabled": { "type": "boolean" },
+        "wifiOnlySync": { "type": "boolean" },
+        "showDueBadgesInWidget": { "type": "boolean" },
+        "syncFullCollectionAllowed": { "type": "boolean" },
+        "themeMode": { "type": "string", "enum": ["SYSTEM", "LIGHT", "DARK"] },
+        "clientUpdatedAt": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activeAccountFilter", "autoSyncEnabled", "wifiOnlySync", "showDueBadgesInWidget", "syncFullCollectionAllowed", "themeMode", "clientUpdatedAt", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/AnkiProfile" },
+      "description": "Dual profile configurations for Account A and Account B."
+    },
+    "/users/{userId}/decks/{deckId}": {
+      "schema": { "$ref": "#/entities/Deck" },
+      "description": "Account-isolated deck metadata."
+    },
+    "/users/{userId}/cards/{cardId}": {
+      "schema": { "$ref": "#/entities/Flashcard" },
+      "description": "Cached flashcards synced with explicit collection upload consent."
+    },
+    "/users/{userId}/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ReviewHistory" },
+      "description": "Review history records."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/QuickNote" },
+      "description": "Quick notes linked to cards and accounts."
+    },
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Synced user preferences document."
+    }
+  }
+}

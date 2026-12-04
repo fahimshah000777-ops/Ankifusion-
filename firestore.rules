@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidAccountId(accountId) {
+      return accountId in ['ACCOUNT_A', 'ACCOUNT_B'];
+    }
+
+    function isValidProfile(data) {
+      return isValidAccountId(data.accountId) &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 64 &&
+             data.sourceType in ['UNCONFIGURED', 'ANKIDROID', 'APKG', 'CSV'] &&
+             (!('ankiDroidProfileTag' in data) || (data.ankiDroidProfileTag is string && data.ankiDroidProfileTag.size() <= 200)) &&
+             data.connected is bool &&
+             data.collectionUploadConsent is bool &&
+             data.totalCardsImported is int && data.totalCardsImported >= 0 &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDeck(data) {
+      return data.deckId is string && data.deckId.size() >= 1 && data.deckId.size() <= 180 &&
+             isValidAccountId(data.accountId) &&
+             data.sourceDeckId is string && data.sourceDeckId.size() >= 1 && data.sourceDeckId.size() <= 128 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 250 &&
+             (!('description' in data) || (data.description is string && data.description.size() <= 2000)) &&
+             data.sourceType in ['ANKIDROID', 'APKG', 'CSV'] &&
+             data.sourceAvailable is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCard(data) {
+      return data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 180 &&
+             isValidAccountId(data.accountId) &&
+             data.deckId is string && data.deckId.size() >= 1 && data.deckId.size() <= 180 &&
+             data.sourceCardId is string && data.sourceCardId.size() >= 1 && data.sourceCardId.size() <= 128 &&
+             data.sourceNoteId is string && data.sourceNoteId.size() >= 1 && data.sourceNoteId.size() <= 128 &&
+             data.sourceCardOrd is int && data.sourceCardOrd >= 0 &&
+             data.sourceType in ['ANKIDROID', 'APKG', 'CSV'] &&
+             data.contentHash is string && data.contentHash.size() >= 8 && data.contentHash.size() <= 128 &&
+             data.frontContent is string && data.frontContent.size() >= 1 && data.frontContent.size() <= 20000 &&
+             data.backContent is string && data.backContent.size() <= 20000 &&
+             (!('tags' in data) || (data.tags is string && data.tags.size() <= 1000)) &&
+             data.dueTimestamp is int &&
+             data.originalAnkiDueRaw is int &&
+             data.originalAnkiIntervalDays is int &&
+             data.originalAnkiEaseFactor is int &&
+             data.originalAnkiReps is int && data.originalAnkiReps >= 0 &&
+             data.originalAnkiLapses is int && data.originalAnkiLapses >= 0 &&
+             data.originalAnkiQueue is int &&
+             data.dueNow is bool &&
+             data.reviewSyncState in ['SYNCED', 'LOCAL_ONLY', 'PENDING_ANKIDROID', 'UNAVAILABLE_SOURCE'] &&
+             data.sourceDeleted is bool &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidReview(data) {
+      return data.reviewId is string && data.reviewId.size() >= 1 && data.reviewId.size() <= 128 &&
+             data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 180 &&
+             isValidAccountId(data.accountId) &&
+             data.deckId is string && data.deckId.size() >= 1 && data.deckId.size() <= 180 &&
+             data.sourceCardId is string && data.sourceCardId.size() >= 1 && data.sourceCardId.size() <= 128 &&
+             data.sourceNoteId is string && data.sourceNoteId.size() >= 1 && data.sourceNoteId.size() <= 128 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 4 &&
+             data.timeTakenMs is int && data.timeTakenMs >= 0 &&
+             data.reviewedAt is int && data.reviewedAt >= 0 &&
+             data.dayKey is string && data.dayKey.size() == 10 &&
+             data.syncedToAnkiDroid is bool &&
+             data.preservedOriginalIntervalDays is int &&
+             data.preservedOriginalEaseFactor is int &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNote(data) {
+      return data.noteId is string && data.noteId.size() >= 1 && data.noteId.size() <= 128 &&
+             data.cardId is string && data.cardId.size() >= 1 && data.cardId.size() <= 180 &&
+             isValidAccountId(data.accountId) &&
+             data.sourceNoteId is string && data.sourceNoteId.size() >= 1 && data.sourceNoteId.size() <= 128 &&
+             data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+             data.ankiSyncStatus in ['LOCAL_ONLY', 'PENDING_SYNC', 'SYNCED', 'UNSUPPORTED'] &&
+             data.deleted is bool &&
+             data.clientCreatedAt is int && data.clientCreatedAt >= 0 &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPreferences(data) {
+      return data.activeAccountFilter in ['ALL', 'ACCOUNT_A', 'ACCOUNT_B'] &&
+             data.autoSyncEnabled is bool &&
+             data.wifiOnlySync is bool &&
+             data.showDueBadgesInWidget is bool &&
+             data.syncFullCollectionAllowed is bool &&
+             data.themeMode in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             data.clientUpdatedAt is int && data.clientUpdatedAt >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      match /profiles/{profileId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(profileId);
+        allow create: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         incoming().keys().hasAll(['accountId', 'displayName', 'sourceType', 'connected', 'collectionUploadConsent', 'totalCardsImported', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['accountId', 'displayName', 'sourceType', 'ankiDroidProfileTag', 'connected', 'collectionUploadConsent', 'totalCardsImported', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidProfile(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(profileId) &&
+                         isValidProfile(incoming()) &&
+                         incoming().accountId == existing().accountId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'sourceType', 'ankiDroidProfileTag', 'connected', 'collectionUploadConsent', 'totalCardsImported', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(profileId);
+      }
+
+      match /decks/{deckId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(deckId);
+        allow create: if isOwner(userId) &&
+                         isValidId(deckId) &&
+                         incoming().keys().hasAll(['deckId', 'accountId', 'sourceDeckId', 'name', 'sourceType', 'sourceAvailable', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['deckId', 'accountId', 'sourceDeckId', 'name', 'description', 'sourceType', 'sourceAvailable', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidDeck(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(deckId) &&
+                         isValidDeck(incoming()) &&
+                         incoming().deckId == existing().deckId &&
+                         incoming().accountId == existing().accountId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'sourceType', 'sourceAvailable', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(deckId);
+      }
+
+      match /cards/{cardId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(cardId);
+        allow create: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         incoming().keys().hasAll(['cardId', 'accountId', 'deckId', 'sourceCardId', 'sourceNoteId', 'sourceCardOrd', 'sourceType', 'contentHash', 'frontContent', 'backContent', 'dueTimestamp', 'originalAnkiDueRaw', 'originalAnkiIntervalDays', 'originalAnkiEaseFactor', 'originalAnkiReps', 'originalAnkiLapses', 'originalAnkiQueue', 'dueNow', 'reviewSyncState', 'sourceDeleted', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['cardId', 'accountId', 'deckId', 'sourceCardId', 'sourceNoteId', 'sourceCardOrd', 'sourceType', 'contentHash', 'frontContent', 'backContent', 'tags', 'dueTimestamp', 'originalAnkiDueRaw', 'originalAnkiIntervalDays', 'originalAnkiEaseFactor', 'originalAnkiReps', 'originalAnkiLapses', 'originalAnkiQueue', 'dueNow', 'reviewSyncState', 'sourceDeleted', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidCard(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(cardId) &&
+                         isValidCard(incoming()) &&
+                         incoming().cardId == existing().cardId &&
+                         incoming().accountId == existing().accountId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['contentHash', 'frontContent', 'backContent', 'tags', 'dueTimestamp', 'originalAnkiDueRaw', 'originalAnkiIntervalDays', 'originalAnkiEaseFactor', 'originalAnkiReps', 'originalAnkiLapses', 'originalAnkiQueue', 'dueNow', 'reviewSyncState', 'sourceDeleted', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(cardId);
+      }
+
+      match /reviews/{reviewId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(reviewId);
+        allow create: if isOwner(userId) &&
+                         isValidId(reviewId) &&
+                         incoming().keys().hasAll(['reviewId', 'cardId', 'accountId', 'deckId', 'sourceCardId', 'sourceNoteId', 'rating', 'timeTakenMs', 'reviewedAt', 'dayKey', 'syncedToAnkiDroid', 'preservedOriginalIntervalDays', 'preservedOriginalEaseFactor', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['reviewId', 'cardId', 'accountId', 'deckId', 'sourceCardId', 'sourceNoteId', 'rating', 'timeTakenMs', 'reviewedAt', 'dayKey', 'syncedToAnkiDroid', 'preservedOriginalIntervalDays', 'preservedOriginalEaseFactor', 'createdAt', 'updatedAt']) &&
+                         isValidReview(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(reviewId) &&
+                         isValidReview(incoming()) &&
+                         incoming().reviewId == existing().reviewId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['syncedToAnkiDroid', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(reviewId);
+      }
+
+      match /notes/{noteId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow create: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         incoming().keys().hasAll(['noteId', 'cardId', 'accountId', 'sourceNoteId', 'content', 'ankiSyncStatus', 'deleted', 'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['noteId', 'cardId', 'accountId', 'sourceNoteId', 'content', 'ankiSyncStatus', 'deleted', 'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidNote(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(noteId) &&
+                         isValidNote(incoming()) &&
+                         incoming().noteId == existing().noteId &&
+                         incoming().accountId == existing().accountId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['content', 'ankiSyncStatus', 'deleted', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(noteId);
+      }
+
+      match /preferences/{prefId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(prefId);
+        allow create: if isOwner(userId) &&
+                         isValidId(prefId) &&
+                         incoming().keys().hasAll(['activeAccountFilter', 'autoSyncEnabled', 'wifiOnlySync', 'showDueBadgesInWidget', 'syncFullCollectionAllowed', 'themeMode', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['activeAccountFilter', 'autoSyncEnabled', 'wifiOnlySync', 'showDueBadgesInWidget', 'syncFullCollectionAllowed', 'themeMode', 'clientUpdatedAt', 'createdAt', 'updatedAt']) &&
+                         isValidPreferences(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(prefId) &&
+                         isValidPreferences(incoming()) &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['activeAccountFilter', 'autoSyncEnabled', 'wifiOnlySync', 'showDueBadgesInWidget', 'syncFullCollectionAllowed', 'themeMode', 'clientUpdatedAt', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(prefId);
+      }
+    }
+  }
+}

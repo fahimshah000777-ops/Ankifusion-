@@ -1,0 +1,6 @@
+{
+  "name": "AnkiFusion",
+  "description": "Dual-profile Anki flashcard companion with unified review queue, quick notes, interactive Glance widget, and Firestore multi-device sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

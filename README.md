@@ -1,11 +1,23 @@
-<div align="center">
+# AnkiFusion
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Dual-profile Anki companion app for Android with Quick Notes, an offline interactive Glance home screen widget, and Google-authenticated Cloud Firestore sync.
 
-  <h1>Built with AI Studio</h2>
+## Export APK from GitHub
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+Every push to `main` or `master` automatically builds an installable APK via `.github/workflows/build-apk.yml`.
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### 1. Download from GitHub Actions (No extra setup required)
+1. Push this repository to GitHub.
+2. Open your repository on GitHub and click the **Actions** tab.
+3. Select the latest **Build & Export APK** workflow run (or click **Run workflow** to trigger one manually).
+4. Scroll down to **Artifacts** and click **AnkiFusion-APK** to download the zip containing `AnkiFusion-debug.apk`.
 
-</div>
+### 2. Publish to GitHub Releases
+- Push a version tag such as `v1.0.0`, **or** trigger **Run workflow** with **Create a GitHub Release with attached APK** checked.
+- Download `AnkiFusion-debug.apk` directly from the repository's **Releases** page.
+
+### 3. Optional: Signed Release APK (`AnkiFusion-release.apk`)
+To also export a release-signed APK, add these three **Repository Secrets** in **Settings → Secrets and variables → Actions**:
+- `KEYSTORE_BASE64`: Base64-encoded `.jks` keystore (with key alias `upload`)
+- `STORE_PASSWORD`: Keystore password
+- `KEY_PASSWORD`: Key password

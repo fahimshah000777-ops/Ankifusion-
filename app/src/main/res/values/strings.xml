@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AnkiFusion</string>
+    <string name="widget_description">Review due cards from Account A and Account B right from your home screen.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_review">Review</string>
+    <string name="nav_decks">Decks</string>
+    <string name="nav_profiles">Profiles</string>
+    <string name="nav_settings">Settings</string>
+    <string name="action_quick_start">Quick Start Review</string>
+    <string name="action_quick_note">Quick Note</string>
+    <string name="action_show_answer">Show Answer</string>
+    <string name="rating_again">Again</string>
+    <string name="rating_hard">Hard</string>
+    <string name="rating_good">Good</string>
+    <string name="rating_easy">Easy</string>
+    <string name="auth_sign_in_title">Welcome to AnkiFusion</string>
+    <string name="auth_sign_in_subtitle">Unify two Anki profiles into one distraction-free review queue with offline quick notes and multi-device sync.</string>
+    <string name="auth_sign_in_button">Sign in with Google</string>
+</resources>
