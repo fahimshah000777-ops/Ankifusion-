@@ -100,7 +100,7 @@ class HomeViewModel @Inject constructor(
             }
             result.onSuccess { summary ->
                 _statusBanner.value = if (uid.isNullOrBlank()) {
-                    "Local AnkiDroid queue processed (${summary.ankiDroidSyncedCount} synced). Cloud sync requires Google Sign-In."
+                    "Local AnkiDroid queue synced (${summary.ankiDroidSyncedCount} updated)."
                 } else {
                     summary.message
                 }

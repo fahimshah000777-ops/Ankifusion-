@@ -16,12 +16,13 @@ Every push to `main` or `master` automatically builds an installable APK via `.g
 - Push a version tag such as `v1.0.0`, **or** trigger **Run workflow** with **Create a GitHub Release with attached APK** checked.
 - Download `AnkiFusion-debug.apk` directly from the repository's **Releases** page.
 
-### 3. Using Offline vs. Enabling Cloud Sync in GitHub Builds
-GitHub-built APKs work immediately in **Offline Local Mode**: tap **Continue Offline (Local Anki)** on the welcome screen to use Account A & B, AnkiDroid sync, `.apkg`/`.csv` import, Quick Notes, and the home screen widget locally without signing in.
+### 3. Ready to Use Out of the Box (No Setup Files Needed)
+GitHub-built APKs launch directly into **Local Mode** with no login required and no extra files or secrets needed. All core features work right away:
+- Dual Account A & Account B profiles (AnkiDroid sync + `.apkg`/`.csv` import)
+- Unified review queue with Again / Hard / Good / Easy ratings
+- Offline Quick Notes (`+` FAB) and interactive Home Screen Glance Widget
 
-If you later want multi-device Google Sign-In & Cloud Firestore sync on a GitHub-built APK, register package `com.aistudio.ankifusion.rtxqkp` in your own Firebase project (with Firestore enabled) and add these secrets in **Settings → Secrets and variables → Actions**:
-- `GOOGLE_SERVICES_JSON`: Full contents of your Firebase `google-services.json`
-- `DEBUG_KEYSTORE_BASE64`: Optional Base64-encoded debug keystore whose SHA-1 matches your Firebase Android app registration
+*(Optional: If you ever want multi-device cloud backup on a GitHub build using your own Firebase project, register `com.aistudio.ankifusion.rtxqkp` in Firebase and add `GOOGLE_SERVICES_JSON` in Repository Secrets.)*
 
 ### 4. Optional: Signed Release APK (`AnkiFusion-release.apk`)
 To also export a release-signed APK, add these three **Repository Secrets** in **Settings → Secrets and variables → Actions**:

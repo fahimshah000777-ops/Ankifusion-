@@ -10,7 +10,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,7 +57,6 @@ fun AnkiFusionAppRoot(
     val context = LocalContext.current
     val googleConfigured = remember(context) { isGoogleSignInConfigured(context) }
     var currentUser by remember { mutableStateOf(auth.currentUser) }
-    var offlineLocalMode by rememberSaveable { mutableStateOf(false) }
 
     DisposableEffect(auth) {
         val listener = FirebaseAuth.AuthStateListener { firebaseAuth ->
@@ -77,19 +75,16 @@ fun AnkiFusionAppRoot(
                 )
             }
         }
-        !googleConfigured && offlineLocalMode -> {
-            key("offline_local") {
+        !googleConfigured -> {
+            key("local_mode") {
                 AnkiFusionNavHost(
-                    onSignedOut = { offlineLocalMode = false }
+                    onSignedOut = {}
                 )
             }
         }
         else -> {
             AuthScreen(
-                onAuthSuccess = { currentUser = auth.currentUser },
-                onContinueOffline = if (!googleConfigured) {
-                    { offlineLocalMode = true }
-                } else null
+                onAuthSuccess = { currentUser = auth.currentUser }
             )
         }
     }

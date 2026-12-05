@@ -365,12 +365,12 @@ fun AuthScreen(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Text(
-                                text = "Offline Local Build Detected",
+                                text = "Local Study Mode Ready",
                                 style = MaterialTheme.typography.titleSmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )
                             Text(
-                                text = "This GitHub APK does not bundle google-services.json, so Cloud Firestore sync is inactive. You can use AnkiDroid sync, .apkg/.csv imports, Quick Notes, and the home widget locally without signing in.",
+                                text = "Use AnkiDroid sync, .apkg/.csv imports, flashcards, Quick Notes, and the home screen widget right away offline.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer
                             )

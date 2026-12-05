@@ -82,7 +82,7 @@ fun SettingsScreen(
                     )
                     Text(
                         text = state.userEmail?.let { "Signed in as $it" }
-                            ?: "Offline Local Mode (Cloud sync inactive)",
+                            ?: "Local Mode · Room & AnkiDroid Storage",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -192,26 +192,24 @@ fun SettingsScreen(
                         Text("Restore Local Due Session")
                     }
 
-                    OutlinedButton(
-                        onClick = {
-                            if (state.userEmail != null) {
+                    if (state.userEmail != null) {
+                        OutlinedButton(
+                            onClick = {
                                 signOutUser(
                                     credentialManager = credentialManager,
                                     scope = scope,
                                     onSignOutComplete = onSignedOut
                                 )
-                            } else {
-                                onSignedOut()
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                            .testTag("settings_sign_out_button")
-                    ) {
-                        Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(if (state.userEmail != null) "Sign Out" else "Exit Offline Mode")
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .testTag("settings_sign_out_button")
+                        ) {
+                            Icon(Icons.AutoMirrored.Rounded.Logout, contentDescription = null)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Sign Out")
+                        }
                     }
                 }
             }
